@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Bilangan Bulat — Kelas 1 SD</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --neg:#4f8ef7;--negbg:#e3edff;
+  --zero:#9b5cf6;--zerobg:#f0e6ff;
+  --pos:#ff8a3d;--posbg:#fff0e0;
+  --good:#2fb86b;--bad:#ef4444;
+  --ink:#3a2e5c;--muted:#7a6f9b;
+  --card:#ffffff;--line:#e8e2f7;
+  --r:22px;
+  --shadow:0 10px 30px rgba(80,60,140,.16);
+  --font:'Comic Sans MS','Comic Neue','Chalkboard SE','Segoe UI Rounded','Segoe UI',sans-serif;
+}
+html,body{height:100%}
+body{
+  font-family:var(--font);color:var(--ink);
+  background:linear-gradient(160deg,#aee3ff 0%,#d9c6ff 52%,#ffd9ec 100%) fixed;
+  overflow-x:hidden;line-height:1.55;
+}
+button{font-family:var(--font)}
+#bgnums{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fnum{position:fixed;font-weight:bold;color:rgba(124,58,237,.10);animation:bob linear infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+/* ===== top bar ===== */
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;
+  padding:0 14px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);z-index:50;
+  box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.brand{font-weight:bold;white-space:nowrap;color:#6d28d9}
+#pbar{flex:1;height:12px;background:#e8e2f7;border-radius:99px;overflow:hidden}
+#pfill{height:100%;width:0%;background:linear-gradient(90deg,#4f8ef7,#9b5cf6,#ff8a3d);border-radius:99px;transition:width .4s}
+#plabel{font-size:12px;color:var(--muted);white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.icobtn{border:2px solid #cabcf5;background:#fff;border-radius:12px;font-size:1.1rem;cursor:pointer;padding:4px 10px}
+
+/* ===== bottom nav ===== */
+#navbar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.78);
+  backdrop-filter:blur(8px);z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.navbtn{font-size:clamp(.95rem,2.4vw,1.05rem);font-weight:bold;border:none;border-radius:16px;cursor:pointer;
+  padding:12px 22px;color:#fff;background:linear-gradient(135deg,#9b5cf6,#7c3aed);box-shadow:0 5px 0 #5b34a8;
+  transition:transform .12s,box-shadow .12s}
+.navbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #5b34a8}
+.navbtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ===== slides ===== */
+.slide{display:none;min-height:100vh;min-height:100dvh;padding:72px 14px 100px;position:relative;z-index:1}
+.slide.active{display:flex;flex-direction:column;align-items:center;animation:slidein .45s ease}
+@keyframes slidein{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.wrap{width:100%;max-width:920px;margin:auto;display:flex;flex-direction:column;gap:14px;align-items:center}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;width:100%}
+.card.center{text-align:center}
+.mini{font-size:.98rem}
+.htitle{font-size:clamp(1.5rem,5vw,2.3rem);color:#6d28d9;text-align:center}
+.ch{font-size:clamp(1.05rem,3.4vw,1.35rem);color:#5b34a8;margin-bottom:10px}
+.sub{color:var(--muted)}
+.small{font-size:.9rem}
+.center{text-align:center}
+.tip{background:#fff8dc;border:2px dashed #e8c96a;border-radius:16px;padding:12px 14px;width:100%}
+.tip.gold{background:#fff0c9;border-color:#f0b429}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.badge{padding:6px 14px;border-radius:99px;font-weight:bold;color:#fff;font-size:clamp(.8rem,2.4vw,.95rem)}
+.badge.blue{background:var(--neg)}.badge.purple{background:var(--zero)}.badge.orange{background:var(--pos)}
+.negtx{color:#2f6fe0}.zerotx{color:var(--zero)}.postx{color:#e2570f}
+
+/* ===== buttons / chips ===== */
+.btn{font-weight:bold;font-size:clamp(1rem,2.6vw,1.15rem);border:none;border-radius:16px;padding:12px 22px;
+  cursor:pointer;color:#fff;background:linear-gradient(135deg,#9b5cf6,#7c3aed);box-shadow:0 6px 0 #5b34a8;
+  transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5b34a8}
+.btn.orange{background:linear-gradient(135deg,#ffb020,#ff8a3d);box-shadow:0 6px 0 #d96a1f}
+.btn.orange:active{box-shadow:0 2px 0 #d96a1f}
+.btn.blue{background:linear-gradient(135deg,#5ea0ff,#4f8ef7);box-shadow:0 6px 0 #2f6fe0}
+.btn.blue:active{box-shadow:0 2px 0 #2f6fe0}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #cabcf5;box-shadow:0 5px 0 #d5ccf0}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.chip{font-weight:bold;border:2px solid #cabcf5;background:#fff;color:var(--ink);border-radius:14px;
+  padding:8px 13px;cursor:pointer;font-size:clamp(.9rem,2.4vw,1rem)}
+.chip.on{background:var(--zero);color:#fff;border-color:#7c3aed}
+.chip.off{opacity:.35;pointer-events:none}
+
+/* ===== number line ===== */
+.nlinewrap{width:100%;overflow-x:auto;padding:8px 4px 4px;background:#faf7ff;border:2px solid #efe9ff;border-radius:18px}
+.nline{position:relative;display:flex;gap:4px;align-items:flex-end;min-width:max-content;margin:0 auto;padding:38px 12px 14px}
+.nline::before{content:'';position:absolute;left:10px;right:10px;bottom:19px;height:5px;border-radius:9px;background:#d9d0f2}
+.num{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.num .bubble{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:bold;background:#fff;border:3px solid #cabcf5;font-size:14px;transition:transform .15s;position:relative;z-index:1}
+.num .tick{width:3px;height:8px;background:#c9bee9;border-radius:2px}
+.num.neg .bubble{background:var(--negbg);border-color:var(--neg);color:#2f6fe0}
+.num.pos .bubble{background:var(--posbg);border-color:var(--pos);color:#e2570f}
+.num.zero .bubble{background:var(--zerobg);border-color:var(--zero);color:#7c3aed;width:38px;height:38px;font-size:16px}
+.num.zero .tick{background:var(--zero);height:13px}
+.num:hover .bubble{transform:scale(1.12)}
+.num.hl .bubble{transform:scale(1.18);box-shadow:0 0 12px rgba(124,58,237,.45)}
+.num.sel .bubble{background:#fff3c4!important;border-color:#f0b429!important;color:#a35c00!important;transform:scale(1.3);animation:bnc .35s}
+.num.visited .bubble{background:#ffe9a8;border-color:#f0b429;color:#a35c00}
+@keyframes bnc{40%{transform:scale(1.45)}}
+.mascot{position:absolute;top:0;font-size:clamp(22px,4vw,30px);transition:left .26s ease;transform:translateX(-50%);pointer-events:none;z-index:2}
+.mascot .h{display:inline-block}
+.mascot.hopping .h{animation:hop .28s ease}
+@keyframes hop{50%{transform:translateY(-16px)}}
+
+/* ===== info badge ===== */
+.ibadge{display:inline-block;padding:8px 18px;border-radius:99px;color:#fff;font-weight:bold;font-size:clamp(.95rem,2.8vw,1.1rem)}
+.ibadge.blue{background:var(--neg)}.ibadge.purple{background:var(--zero)}.ibadge.orange{background:var(--pos)}
+
+/* ===== lift (apersepsi) ===== */
+.liftstat{background:#f0e6ff;border-radius:14px;padding:10px 14px;font-weight:bold;margin:10px auto;width:fit-content;max-width:100%}
+.building{display:flex;flex-direction:column;gap:5px;width:100%;max-width:420px;margin:6px auto 0}
+.floor{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:2px solid #e3dcf5;
+  background:#fff;cursor:pointer;min-width:0;font-weight:bold;text-align:left;font-size:clamp(.85rem,2.6vw,1rem);font-family:var(--font)}
+.floor .fnum{font-size:1.15rem;min-width:40px;text-align:center;border-radius:8px;background:#efe9ff;padding:3px 2px;flex:none}
+.floor.ground{border-top:3px dashed #b7a7ea;border-bottom:3px dashed #b7a7ea}
+.floor.active{background:#ffe9c2;border-color:#ffb020;transform:scale(1.02)}
+.floor.negf .fnum{background:var(--negbg);color:#2f6fe0}
+
+/* ===== goals ===== */
+.goals{display:flex;flex-direction:column;gap:12px;width:100%}
+.goal{display:flex;gap:14px;align-items:center;background:#fff;padding:14px 16px;border-radius:18px;box-shadow:var(--shadow)}
+.gnum{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,#9b5cf6,#7c3aed);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:bold}
+
+/* ===== duel ===== */
+.duel{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.duelcard{min-width:112px;padding:18px 24px;border-radius:20px;font-size:clamp(1.7rem,6vw,2.4rem);font-weight:bold;
+  border:4px solid #cabcf5;background:#fff;cursor:pointer;transition:.15s;color:var(--ink);font-family:var(--font)}
+.duelcard:hover{transform:scale(1.06)}
+.duelcard.win{border-color:var(--good);background:#e2f7e9;animation:pop .3s}
+.duelcard.reveal{border-color:#f0b429;background:#fff7e0}
+.vs{font-weight:bold;color:#7c3aed;font-size:1.25rem}
+.streak{font-weight:bold;color:#e2570f;background:#ffe9d6;padding:6px 12px;border-radius:99px}
+
+/* ===== ordering game ===== */
+.slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.slot{min-width:72px;height:52px;border:3px dashed #cabcf5;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:1.35rem;font-weight:bold;background:#faf7ff}
+.slot.filled{border-style:solid;background:#e2f7e9;border-color:var(--good)}
+.pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.nchip{min-width:66px;padding:10px 14px;font-size:1.3rem;font-weight:bold;border-radius:14px;border:3px solid #cabcf5;
+  background:#fff;cursor:pointer;font-family:var(--font)}
+.nchip.used{opacity:.25;pointer-events:none}
+.nchip.shake{animation:shake .4s}
+
+/* ===== lab lompat ===== */
+.ctl{width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ctl .lbl{font-weight:bold;color:var(--muted);font-size:.92rem;text-align:left}
+.eq{font-size:clamp(1.25rem,4vw,1.8rem);font-weight:bold;min-height:40px;margin:6px 0}
+.eq .res{color:var(--good)}
+
+/* ===== quiz ===== */
+.qhead{padding:12px 16px}
+.qtoprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topicpill{background:#efe9ff;color:#7c3aed;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:bold}
+.bar{height:14px;background:#efe9ff;border-radius:99px;overflow:hidden;width:100%;margin-top:8px}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,#4f8ef7,#9b5cf6,#ff8a3d);transition:width .8s}
+.bar>div.b1{background:var(--neg)}.bar>div.b2{background:var(--zero)}.bar>div.b3{background:var(--pos)}
+.qemoji{font-size:2.6rem;margin-bottom:6px}
+.qtext{font-size:clamp(1.15rem,3.5vw,1.5rem);font-weight:bold;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{font-size:clamp(1.05rem,3vw,1.2rem);font-weight:bold;padding:13px 12px;border-radius:16px;border:3px solid #cabcf5;
+  background:#fff;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:10px;justify-content:center;min-height:56px;font-family:var(--font)}
+.opt .abc{background:#efe9ff;border-radius:10px;padding:2px 10px;font-size:.85em;flex:none}
+.opt:hover:not(:disabled){border-color:#9b5cf6;transform:scale(1.02)}
+.opt.correct{background:#e2f7e9;border-color:var(--good)}
+.opt.wrong{background:#ffe5e5;border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}
+.fb{width:100%;border-radius:16px;padding:12px 14px;font-weight:bold;display:none;margin-top:12px}
+.fb.show{display:block;animation:pop .3s}
+.fb.good{background:#e2f7e9;border:2px solid var(--good);color:#1c7a44}
+.fb.bad{background:#ffe5e5;border:2px solid var(--bad);color:#b32222}
+.nextq{margin-top:12px}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+
+/* ===== hasil ===== */
+.scorebig{font-size:clamp(2.6rem,9vw,4.2rem);font-weight:bold;color:#7c3aed}
+.stars{font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:8px}
+
+/* ===== refleksi ===== */
+.emo{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:2.1rem;padding:10px 16px;border-radius:20px;
+  border:3px solid #e3dcf5;background:#fff;cursor:pointer;min-width:86px;font-family:var(--font)}
+.emo span{font-size:.82rem;font-weight:bold;color:var(--muted)}
+.emo.on{border-color:var(--zero);background:var(--zerobg);transform:scale(1.08)}
+.starbtn{font-size:2.1rem;background:none;border:none;cursor:pointer;filter:grayscale(1) opacity(.5)}
+.starbtn.on{filter:none;animation:pop .25s}
+.namein{font-family:var(--font);font-size:1.15rem;padding:13px 18px;border-radius:16px;border:3px solid #cabcf5;
+  width:min(340px,100%);text-align:center;font-weight:bold;color:var(--ink);margin-top:10px}
+.namein:focus{outline:none;border-color:var(--zero);box-shadow:0 0 0 4px #e9dcff}
+
+/* ===== confetti ===== */
+.confetti{position:fixed;top:-24px;width:10px;height:15px;z-index:999;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media(max-width:420px){
+  .brand{display:none}
+  #plabel{max-width:46vw}
+  .duelcard{min-width:92px;padding:14px 18px}
+  .floor{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<div id="bgnums"></div>
+
+<div id="topbar">
+  <span class="brand">🌟 Bilangan Bulat</span>
+  <div id="pbar"><div id="pfill"></div></div>
+  <span id="plabel">Cover</span>
+  <button class="icobtn" id="mutebtn" title="Suara nyala/mati">🔊</button>
+</div>
+
+<main id="deck">
+
+<!-- ============ 1. COVER ============ -->
+<section class="slide" id="cover" data-label="🏫 Cover">
+  <div class="wrap center">
+    <div style="font-size:clamp(3.5rem,14vw,6rem)">🦘</div>
+    <h1 class="htitle" style="font-size:clamp(1.9rem,7vw,3.2rem)">Petualangan Bilangan Bulat</h1>
+    <div class="chips" style="justify-content:center">
+      <span class="badge blue">Bilangan Negatif ➖</span>
+      <span class="badge purple">Nol 0️⃣</span>
+      <span class="badge orange">Bilangan Positif ➕</span>
+    </div>
+    <p class="sub">Materi Matematika Seru • Kelas 1 SD</p>
+    <div class="card center" style="max-width:420px">
+      <p style="font-weight:bold;font-size:1.1rem">👋 Siapa namamu?</p>
+      <input id="namein" class="namein" placeholder="Tulis namamu di sini..." maxlength="20" autocomplete="off">
+      <button id="startbtn" class="btn orange" style="margin-top:12px">🚀 Mulai Petualangan!</button>
+    </div>
+    <p class="sub small">💡 Gunakan tombol <b>Berikutnya ➡️</b> di bawah untuk berpindah slide</p>
+  </div>
+</section>
+
+<!-- ============ 2. APERSEPSI ============ -->
+<section class="slide" id="apersepsi" data-label="🤔 Apersepsi">
+  <div class="wrap">
+    <h2 class="htitle">🤔 Ayo Berpikir Dulu!</h2>
+    <p id="greet" class="center sub">Halo, Petualang! Sebelum mulai, coba ingat-ingat ya...</p>
+    <div class="card">
+      <h3 class="ch">🛗 Pernah naik lift ke lantai BAWAH TANAH?</h3>
+      <p>Lantai di bawah tanah tidak bisa pakai angka 1, 2, 3 saja... Kita butuh angka dengan tanda <b class="negtx">minus (-)</b>! Coba klik lantainya:</p>
+      <div class="liftstat" id="liftstat">Lift di lantai <b>0</b> — lantai dasar 🚪</div>
+      <div class="building" id="building">
+        <button class="floor" data-f="3"><span class="fnum">3</span> Lantai 3 — Taman bermain 🛝</button>
+        <button class="floor" data-f="2"><span class="fnum">2</span> Lantai 2 — Kamar tidur 🛏️</button>
+        <button class="floor" data-f="1"><span class="fnum">1</span> Lantai 1 — Ruang tamu 🛋️</button>
+        <button class="floor ground" data-f="0"><span class="fnum">0</span> Lantai 0 — Lantai dasar 🚪</button>
+        <button class="floor negf" data-f="-1"><span class="fnum">-1</span> Lantai -1 — Bawah tanah 1 🅿️</button>
+        <button class="floor negf" data-f="-2"><span class="fnum">-2</span> Lantai -2 — Bawah tanah 2 🕳️</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card mini center">🌡️ <b>Suhu dingin!</b><br>Di puncak gunung bersalju, suhu bisa <b class="negtx">-5°C</b>. Dingin sampai menggigil! 🥶</div>
+      <div class="card mini center">🎮 <b>Skor berkurang!</b><br>Kalau skormu berkurang 3 poin, bisa ditulis <b class="negtx">-3</b> poin!</div>
+    </div>
+    <div class="tip">✨ <b>Angka dengan tanda minus (-)</b> seperti -1, -2, -3 disebut <b>bilangan negatif</b>. Hari ini kita akan berkenalan dengan mereka semua!</div>
+  </div>
+</section>
+
+<!-- ============ 3. TUJUAN ============ -->
+<section class="slide" id="tujuan" data-label="🎯 Tujuan">
+  <div class="wrap">
+    <h2 class="htitle">🎯 Tujuan Pembelajaran</h2>
+    <p class="sub center">Setelah petualangan ini selesai, kamu bisa:</p>
+    <div class="goals">
+      <div class="goal"><span class="gnum">1</span><div><b>Mengenal bilangan bulat</b><br><span class="sub">Bilangan negatif ➖, nol 0️⃣, dan positif ➕ pada garis bilangan.</span></div></div>
+      <div class="goal"><span class="gnum">2</span><div><b>Membandingkan dan mengurutkan</b><br><span class="sub">Menentukan mana yang lebih besar dan mengurutkan dari terkecil.</span></div></div>
+      <div class="goal"><span class="gnum">3</span><div><b>Menjumlahkan dan mengurangkan</b><br><span class="sub">Bermain lompat-lompatan di garis bilangan bersama si Kanguru 🦘.</span></div></div>
+      <div class="goal"><span class="gnum">4</span><div><b>Menaklukkan 20 soal latihan</b><br><span class="sub">Dan meraih skor terbaikmu! 💪</span></div></div>
+    </div>
+    <div class="tip gold">🛎️ Siap? Klik <b>Berikutnya ➡️</b> di bawah!</div>
+  </div>
+</section>
+
+<!-- ============ 4. MATERI 1 ============ -->
+<section class="slide" id="m1" data-label="🧭 Materi 1 • Garis Bilangan">
+  <div class="wrap">
+    <h2 class="htitle">🧭 Mengenal Bilangan Bulat</h2>
+    <div class="card center">
+      <p><b>Garis bilangan</b> adalah jalan raya tempat angka-angka tinggal! 🛣️ Angka <b class="zerotx">0</b> tinggal di <b>tengah</b>, teman <b class="postx">positif</b> di <b>kanan</b>, teman <b class="negtx">negatif</b> di <b>kiri</b>.</p>
+      <div class="nlinewrap" style="margin-top:10px"><div class="nline" id="line1"></div></div>
+      <p class="sub small">👆 Klik salah satu angka!</p>
+    </div>
+    <div class="card center" id="infocard">
+      <div id="infobadge" class="ibadge purple">0 = Bilangan NOL ⭐</div>
+      <p id="infotext" style="margin-top:10px">0 tinggal tepat di TENGAH garis bilangan. Ia bukan negatif dan bukan positif.</p>
+      <p id="infoex" class="sub small" style="margin-top:4px">🚩 0 adalah garis start petualangan kita!</p>
+    </div>
+    <div class="chips">
+      <button class="chip catbtn" data-cat="neg">💙 Lihat Negatif</button>
+      <button class="chip catbtn" data-cat="zero">💜 Lihat Nol</button>
+      <button class="chip catbtn" data-cat="pos">❤️ Lihat Positif</button>
+      <button class="chip catbtn" data-cat="clear">✨ Bersihkan</button>
+    </div>
+    <div class="tip">🧠 <b>Ingat!</b> Tanda minus (-) artinya "di sebelah kiri 0". Angka <b>-7</b> dibaca <b>"negatif tujuh"</b>.</div>
+  </div>
+</section>
+
+<!-- ============ 5. MATERI 2 ============ -->
+<section class="slide" id="m2" data-label="⚖️ Materi 2 • Banding & Urut">
+  <div class="wrap">
+    <h2 class="htitle">⚖️ Membandingkan &amp; Mengurutkan</h2>
+    <div class="tip gold">🥇 <b>Aturan Emas:</b> Semakin ke <b class="negtx">KIRI</b> semakin <b>KECIL</b> ... semakin ke <b class="postx">KANAN</b> semakin <b>BESAR</b>!</div>
+    <div class="card center">
+      <h3 class="ch">⚔️ Duel Bilangan — klik yang LEBIH BESAR!</h3>
+      <div class="duel">
+        <button class="duelcard" id="duelA">-3</button>
+        <div class="vs">VS</div>
+        <button class="duelcard" id="duelB">-8</button>
+      </div>
+      <div class="fb" id="duelfb"></div>
+      <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px">
+        <span id="duelstreak" class="streak">🔥 Streak: 0</span>
+        <button class="btn blue" id="duelnew" style="padding:9px 16px">🎲 Pasangan Baru</button>
+      </div>
+    </div>
+    <div class="card center">
+      <h3 class="ch">🧩 Ayo Urutkan — klik dari yang TERKECIL!</h3>
+      <div class="slots" id="slots"></div>
+      <div style="font-size:1.5rem;color:#b7a7ea">⬇️</div>
+      <div class="pool" id="pool"></div>
+      <div class="fb" id="ordfb"></div>
+      <button class="btn blue" id="ordnew" style="margin-top:10px;padding:9px 16px">🎲 Soal Baru</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. MATERI 3 ============ -->
+<section class="slide" id="m3" data-label="🦘 Materi 3 • Tambah & Kurang">
+  <div class="wrap">
+    <h2 class="htitle">🦘 Penjumlahan &amp; Pengurangan</h2>
+    <div class="grid2">
+      <div class="card mini center">➕ <b>Penjumlahan</b><br>Kanguru 🦘 lompat ke <b class="postx">KANAN</b><br><span class="sub small">tambah = makin besar</span></div>
+      <div class="card mini center">➖ <b>Pengurangan</b><br>Kanguru 🦘 lompat ke <b class="negtx">KIRI</b><br><span class="sub small">kurang = makin kecil</span></div>
+    </div>
+    <div class="card center">
+      <h3 class="ch">🎮 Lab Lompat Kanguru</h3>
+      <div class="ctl"><div class="lbl">1️⃣ Mulai dari angka:</div><div class="chips" id="startchips"></div></div>
+      <div class="ctl"><div class="lbl">2️⃣ Pilih operasi:</div><div class="chips">
+        <button class="chip opbtn on" data-op="+">➕ Tambah (+)</button>
+        <button class="chip opbtn" data-op="-">➖ Kurang (−)</button>
+      </div></div>
+      <div class="ctl"><div class="lbl">3️⃣ Lompat berapa langkah?</div><div class="chips" id="stepchips"></div></div>
+      <div class="nlinewrap"><div class="nline" id="line2"></div></div>
+      <div id="eq" class="eq">Pilih angka, lalu klik 🦘 Ayo Lompat!</div>
+      <button class="btn orange" id="runbtn">🦘 Ayo Lompat!</button>
+    </div>
+    <div class="tip">🎲 <b>Contoh seru — coba tombol ini!</b>
+      <div class="chips" style="margin-top:8px">
+        <button class="chip preset" data-s="-3" data-o="+" data-t="5">-3 + 5</button>
+        <button class="chip preset" data-s="2" data-o="-" data-t="6">2 − 6</button>
+        <button class="chip preset" data-s="-1" data-o="-" data-t="4">-1 − 4</button>
+        <button class="chip preset" data-s="4" data-o="+" data-t="3">4 + 3</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. QUIZ INTRO ============ -->
+<section class="slide" id="quiz-intro" data-label="📚 Latihan Soal">
+  <div class="wrap center">
+    <div style="font-size:clamp(3rem,10vw,4.5rem)">📚✏️</div>
+    <h2 class="htitle">Latihan Soal Seru!</h2>
+    <div class="card center" style="max-width:520px">
+      <p style="font-size:1.12rem">
+        🎯 Ada <b>20 soal</b> menantimu!<br>
+        ✅ Pilih jawaban yang benar (A, B, C, atau D)<br>
+        ⭐ Setiap jawaban benar mendapat poin!<br>
+        💪 Kerjakan sendiri dengan teliti ya!
+      </p>
+      <button class="btn orange" id="quizstart" style="margin-top:14px">🚀 Mulai Latihan!</button>
+    </div>
+  </div>
+</section>
+
+<!-- soal 1-20 dibuat otomatis oleh JavaScript, muncul di sini -->
+
+<!-- ============ HASIL ============ -->
+<section class="slide" id="quiz-result" data-label="🏆 Hasil">
+  <div class="wrap center">
+    <h2 class="htitle">🏆 Hasil Latihanmu</h2>
+    <div class="card center" style="max-width:560px">
+      <div class="scorebig" id="scorebig">0 / 20</div>
+      <div class="stars" id="stars">☆☆☆</div>
+      <p id="scoremsg" style="font-weight:bold;font-size:1.15rem"></p>
+      <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-top:14px;text-align:left">
+        <div><div class="small" style="font-weight:bold">🧭 Mengenal bilangan bulat</div><div class="bar"><div class="b1" id="rb1" style="width:0%"></div></div></div>
+        <div><div class="small" style="font-weight:bold">⚖️ Membandingkan &amp; mengurutkan</div><div class="bar"><div class="b2" id="rb2" style="width:0%"></div></div></div>
+        <div><div class="small" style="font-weight:bold">🦘 Penjumlahan &amp; pengurangan</div><div class="bar"><div class="b3" id="rb3" style="width:0%"></div></div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+        <button class="btn ghost" id="quizretry">🔄 Ulangi Latihan</button>
+        <button class="btn orange" id="toconcl">✨ Lanjut Kesimpulan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KESIMPULAN ============ -->
+<section class="slide" id="kesimpulan" data-label="📌 Kesimpulan">
+  <div class="wrap">
+    <h2 class="htitle">📌 Kesimpulan</h2>
+    <p class="sub center">Hari ini kita sudah belajar banyak hal hebat! 🎉</p>
+    <div class="grid2">
+      <div class="card mini">🔢 <b>Bilangan bulat punya 3 sahabat:</b><br><b class="negtx">NEGATIF</b> (-1, -2, -3, ...) di kiri, <b class="zerotx">NOL</b> di tengah, dan <b class="postx">POSITIF</b> (1, 2, 3, ...) di kanan.</div>
+      <div class="card mini">📏 <b>Garis bilangan:</b><br>Semakin ke <b>kiri</b> semakin <b>kecil</b>, semakin ke <b>kanan</b> semakin <b>besar</b>.<br>Contoh: <b>-8 &lt; -3 &lt; 0 &lt; 5</b></div>
+      <div class="card mini">⚖️ <b>Membandingkan:</b><br>Untuk bilangan negatif, yang lebih <b>dekat ke 0</b> itu lebih <b>besar</b>.<br>Contoh: <b>-2 &gt; -9</b>, karena -2 lebih dekat dengan 0.</div>
+      <div class="card mini">🦘 <b>Menjumlah &amp; mengurangkan:</b><br>Tambah (+) = lompat ke <b class="postx">KANAN</b>, kurang (−) = lompat ke <b class="negtx">KIRI</b>.<br>Contoh: <b>-4 + 6 = 2</b> dan <b>3 - 7 = -4</b></div>
+    </div>
+    <div class="tip gold">🌟 Kamu sekarang sudah mengenal bilangan negatif, nol, dan positif. Hebat sekali!</div>
+  </div>
+</section>
+
+<!-- ============ REFLEKSI ============ -->
+<section class="slide" id="refleksi" data-label="💭 Refleksi">
+  <div class="wrap">
+    <h2 class="htitle">💭 Refleksi</h2>
+    <div class="card center">
+      <h3 class="ch">1. Bagaimana perasaanmu hari ini?</h3>
+      <div class="chips" id="feelchips">
+        <button class="emo" data-m="Senang sekali! Wah, kamu pasti betah belajar hari ini! 🎉">😄<span>Senang</span></button>
+        <button class="emo" data-m="Senang mendengarnya! Semoga makin seru ya! 🙂">🙂<span>Cukup senang</span></button>
+        <button class="emo" data-m="Tidak apa-apa kok! Ayo main lagi di Lab Lompat Kanguru biar makin paham! 🦘">😐<span>Masih bingung</span></button>
+        <button class="emo" data-m="Semangat ya! Pelan-pelan pasti bisa. Kamu hebat sudah berani mencoba! 💪">😢<span>Sulit</span></button>
+      </div>
+      <div class="fb" id="feelfb"></div>
+    </div>
+    <div class="card center">
+      <h3 class="ch">2. Apa yang paling kamu suka?</h3>
+      <div class="chips">
+        <button class="chip likebtn">🧭 Garis bilangan</button>
+        <button class="chip likebtn">🛗 Lift bawah tanah</button>
+        <button class="chip likebtn">⚔️ Duel bilangan</button>
+        <button class="chip likebtn">🦘 Lab lompat</button>
+        <button class="chip likebtn">📚 Latihan soal</button>
+      </div>
+      <div class="fb" id="likefb"></div>
+    </div>
+    <div class="card center">
+      <h3 class="ch">3. Beri bintang untuk hari ini!</h3>
+      <div id="starwrap" style="display:flex;justify-content:center;gap:6px"></div>
+      <div class="fb" id="starfb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THANK YOU ============ -->
+<section class="slide" id="thanks" data-label="👋 Terima Kasih">
+  <div class="wrap center">
+    <div style="font-size:clamp(4rem,14vw,6rem)">🎉</div>
+    <h1 class="htitle" style="font-size:clamp(2rem,7vw,3.2rem)">Terima Kasih Hari Ini!</h1>
+    <p style="font-size:1.25rem;font-weight:bold">Kamu luar biasa, <span class="name-slot">Petualang</span>! 👏</p>
+    <div class="card center" style="max-width:540px">
+      <p>Hari ini kamu sudah:<br>
+      🧭 Mengenal bilangan bulat di garis bilangan<br>
+      ⚖️ Membandingkan dan mengurutkan bilangan<br>
+      🦘 Bermain tambah-kurang bersama si Kanguru<br>
+      🏆 Menaklukkan 20 soal latihan!</p>
+    </div>
+    <p class="sub">Sampai jumpa di petualangan berikutnya! 👋✨</p>
+    <button class="btn ghost" id="restart">🔁 Mulai Lagi dari Awal</button>
+  </div>
+</section>
+
+</main>
+
+<div id="navbar">
+  <button class="navbtn" id="prevbtn">⬅️ Kembali</button>
+  <button class="navbtn" id="nextbtn">Berikutnya ➡️</button>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=> (r||document).querySelector(s);
+const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
+const NAME_DEFAULT='Petualang';
+const state={name:'',cur:0,score:0,qres:[],streak:0};
+
+/* ================= AUDIO ================= */
+let actx=null,muted=false;
+function ensureAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}}
+function tone(f,d,type,vol,delay){
+  if(muted||!actx)return;
+  try{
+    const t0=actx.currentTime+(delay||0);
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.18,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    o.start(t0);o.stop(t0+d+0.05);
+  }catch(e){}
+}
+const sfx={
+  click:()=>tone(600,.06,'triangle',.12),
+  pop:()=>{tone(500,.08,'triangle',.15);tone(750,.1,'triangle',.12,.06);},
+  correct:()=>{tone(523,.12,'sine',.2);tone(659,.12,'sine',.2,.1);tone(784,.22,'sine',.2,.2);},
+  wrong:()=>{tone(220,.18,'square',.12);tone(165,.26,'square',.1,.12);},
+  jump:i=>tone(420+i*28,.09,'triangle',.14),
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.2,'sine',.2,i*.13));}
+};
+document.addEventListener('pointerdown',ensureAudio,{once:true});
+document.addEventListener('keydown',ensureAudio,{once:true});
+$('#mutebtn').addEventListener('click',()=>{muted=!muted;$('#mutebtn').textContent=muted?'🔇':'🔊';if(!muted)ensureAudio();});
+
+/* ================= DEKORASI ANGKA MELAYANG ================= */
+(function(){
+  const box=$('#bgnums');
+  const vals='-10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10'.split(' ');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    s.className='fnum';
+    s.textContent=vals[Math.floor(Math.random()*vals.length)];
+    s.style.left=(Math.random()*94+1)+'vw';
+    s.style.top=(Math.random()*88+4)+'vh';
+    s.style.fontSize=(1.4+Math.random()*1.8)+'rem';
+    s.style.animationDuration=(6+Math.random()*7)+'s';
+    s.style.animationDelay=(-Math.random()*7)+'s';
+    box.appendChild(s);
+  }
+})();
+
+/* ================= NAMA & MULAI ================= */
+function setName(){
+  state.name=($('#namein').value||'').trim();
+  $$('.name-slot').forEach(e=>e.textContent=state.name||NAME_DEFAULT);
+  $('#greet').innerHTML='Halo, <b>'+(state.name||NAME_DEFAULT)+'</b>! Sebelum mulai, coba ingat-ingat ya...';
+}
+$('#namein').addEventListener('input',setName);
+$('#namein').addEventListener('keydown',e=>{if(e.key==='Enter')$('#startbtn').click();});
+$('#startbtn').addEventListener('click',()=>{setName();sfx.pop();goTo(1);});
+$('#restart').addEventListener('click',()=>location.reload());
+
+/* ================= KONFETI ================= */
+function confetti(n){
+  const colors=['#4f8ef7','#9b5cf6','#ff8a3d','#2fb86b','#f43f5e','#f0b429'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    d.className='confetti';
+    d.style.left=(Math.random()*100)+'vw';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay=(Math.random()*0.9)+'s';
+    d.style.animationDuration=(2.4+Math.random()*2)+'s';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),6000);
+  }
+}
+
+/* ================= NAVIGASI SLIDE ================= */
+let slides=[];
+function initSlides(){slides=$$('#deck > section.slide');}
+function updateLabel(){
+  const el=slides[state.cur];
+  $('#plabel').textContent=el.dataset.label||'';
+  $('#pfill').style.width=(((state.cur+1)/slides.length)*100)+'%';
+}
+function updateNav(){
+  const el=slides[state.cur];
+  $('#prevbtn').disabled=state.cur===0;
+  let dis=state.cur===slides.length-1;
+  if(el.classList.contains('qslide')&&!el.dataset.done)dis=true;
+  $('#nextbtn').disabled=dis;
+  $('#nextbtn').textContent= state.cur===0 ? '🚀 Mulai!' :
+    el.id==='quiz-result' ? '✨ Lanjut ➡️' : 'Berikutnya ➡️';
+}
+function hooks(el){
+  if(el.id==='quiz-result')finishQuiz();
+  if(el.id==='thanks'&&!el.dataset.celebrated){el.dataset.celebrated='1';confetti(160);sfx.win();}
+  if(el.id==='m1')placeMascot(L1,L1.pos,true);
+  if(el.id==='m3')placeMascot(L2,L2.pos,true);
+  if(el.id==='apersepsi')setName();
+}
+function goTo(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  state.cur=i;
+  slides.forEach((s,x)=>s.classList.toggle('active',x===i));
+  window.scrollTo({top:0});
+  updateLabel();updateNav();hooks(slides[i]);
+}
+$('#prevbtn').addEventListener('click',()=>{sfx.click();goTo(state.cur-1);});
+$('#nextbtn').addEventListener('click',()=>{sfx.click();goTo(state.cur+1);});
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'&&!$('#nextbtn').disabled)$('#nextbtn').click();
+  if(e.key==='ArrowLeft'&&!$('#prevbtn').disabled)$('#prevbtn').click();
+});
+
+/* ================= GARIS BILANGAN ================= */
+function buildLine(sel,emoji){
+  const el=$(sel),nodes=[];
+  for(let n=-10;n<=10;n++){
+    const d=document.createElement('div');
+    d.className='num '+(n<0?'neg':n>0?'pos':'zero');
+    d.innerHTML='<div class="bubble">'+n+'</div><div class="tick"></div>';
+    el.appendChild(d);nodes.push(d);
+  }
+  const m=document.createElement('div');
+  m.className='mascot';
+  m.innerHTML='<span class="h">'+emoji+'</span>';
+  el.appendChild(m);
+  return {el:el,nodes:nodes,mascot:m,pos:0};
+}
+const L1=buildLine('#line1','🐰');
+const L2=buildLine('#line2','🦘');
+function placeMascot(L,n,instant){
+  const node=L.nodes[n+10];
+  if(!node)return;
+  const x=node.offsetLeft+node.offsetWidth/2;
+  const m=L.mascot;
+  if(instant){m.style.transition='none';m.style.left=x+'px';void m.offsetWidth;m.style.transition='';}
+  else{m.style.left=x+'px';}
+  L.pos=n;
+  L.mascot.classList.remove('hopping');
+  void L.mascot.offsetWidth;
+  L.mascot.classList.add('hopping');
+  setTimeout(()=>L.mascot.classList.remove('hopping'),320);
+}
+function showInfo(n){
+  const badge=$('#infobadge'),text=$('#infotext'),ex=$('#infoex');
+  if(n<0){
+    badge.className='ibadge blue';
+    badge.textContent=n+' = Bilangan NEGATIF ➖';
+    text.innerHTML='Angka <b>'+n+'</b> tinggal di <b class="negtx">KIRI</b> angka 0, jaraknya '+Math.abs(n)+' langkah. Dibaca: <b>"negatif '+Math.abs(n)+'"</b>.';
+    ex.textContent='❄️ Contoh nyata: suhu '+n+'°C itu sangat dingin, atau lantai '+n+' yang di bawah tanah!';
+  }else if(n===0){
+    badge.className='ibadge purple';
+    badge.textContent='0 = Bilangan NOL ⭐';
+    text.innerHTML='<b>0</b> tinggal tepat di <b>TENGAH</b> garis bilangan. Ia bukan negatif dan bukan positif.';
+    ex.textContent='🚩 0 adalah garis start petualangan kita!';
+  }else{
+    badge.className='ibadge orange';
+    badge.textContent='+'+n+' = Bilangan POSITIF ➕';
+    text.innerHTML='Angka <b>'+n+'</b> tinggal di <b class="postx">KANAN</b> angka 0, jaraknya '+n+' langkah. Makin ke kanan, makin besar!';
+    ex.textContent='☀️ Contoh nyata: lantai '+n+' di atas tanah, atau suhu hangat '+n+'°C.';
+  }
+}
+L1.nodes.forEach((d,idx)=>{
+  d.addEventListener('click',()=>{
+    const n=idx-10;
+    L1.nodes.forEach(x=>x.classList.remove('sel'));
+    d.classList.add('sel');
+    placeMascot(L1,n);
+    showInfo(n);
+    sfx.pop();
+  });
+});
+function showCatInfo(c){
+  const badge=$('#infobadge'),text=$('#infotext'),ex=$('#infoex');
+  if(c==='neg'){
+    badge.className='ibadge blue';badge.textContent='Bilangan NEGATIF ➖';
+    text.innerHTML='Semua teman di <b class="negtx">KIRI</b> 0: -1, -2, -3, ... sampai -10. Mereka keren karena punya tanda minus!';
+    ex.textContent='❄️ Mereka sering muncul di suhu dingin dan lantai bawah tanah.';
+  }else if(c==='zero'){
+    badge.className='ibadge purple';badge.textContent='0 = Bilangan NOL ⭐';
+    text.innerHTML='<b>0</b> tinggal di <b>TENGAH</b>. Ia penentu arah: kanan untuk positif, kiri untuk negatif!';
+    ex.textContent='🚩 Titik start garis bilangan.';
+  }else if(c==='pos'){
+    badge.className='ibadge orange';badge.textContent='Bilangan POSITIF ➕';
+    text.innerHTML='Semua teman di <b class="postx">KANAN</b> 0: 1, 2, 3, ... sampai 10. Makin ke kanan makin besar!';
+    ex.textContent='☀️ Seperti lantai atas dan suhu hangat.';
+  }
+}
+$$('.catbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const c=b.dataset.cat;
+    L1.nodes.forEach((d,idx)=>{
+      const n=idx-10;
+      d.classList.toggle('hl', c==='neg'?n<0 : c==='zero'?n===0 : c==='pos'?n>0 : false);
+    });
+    if(c!=='clear')showCatInfo(c);
+    sfx.click();
+  });
+});
+
+/* ================= APERSEPSI: LIFT ================= */
+(function(){
+  const stat=$('#liftstat');
+  const names={'3':'paling atas! 🛝','2':'di atas tanah 🛏️','1':'di atas tanah 🛋️','0':'lantai dasar 🚪','-1':'bawah tanah, pakai minus! 🅿️','-2':'makin dalam, angkanya makin kecil! 🕳️'};
+  $$('#building .floor').forEach(f=>{
+    f.addEventListener('click',()=>{
+      $$('#building .floor').forEach(x=>x.classList.remove('active'));
+      f.classList.add('active');
+      const v=f.dataset.f;
+      stat.innerHTML='Lift di lantai <b>'+v+'</b> — '+names[v];
+      v<0?sfx.wrong():sfx.pop();
+    });
+  });
+})();
+
+/* ================= MATERI 2: DUEL BILANGAN ================= */
+(function(){
+  const pairs=[[-8,-3],[-10,10],[2,-1],[-4,-9],[5,-5],[-1,0],[7,3],[-6,6],[-7,-2],[0,-2],[-5,4],[-3,-8]];
+  let dLast=-1,done=false;
+  const A=$('#duelA'),B=$('#duelB'),fb=$('#duelfb');
+  function newDuel(){
+    let pi;
+    do{pi=Math.floor(Math.random()*pairs.length);}while(pi===dLast);
+    dLast=pi;
+    const p=pairs[pi].slice();
+    if(Math.random()<.5)p.reverse();
+    A.textContent=p[0];B.textContent=p[1];
+    A.className='duelcard';B.className='duelcard';
+    fb.className='fb';done=false;
+  }
+  function reason(a,b){
+    if(a===0||b===0)return '0 selalu lebih besar dari bilangan negatif! '+Math.max(a,b)+' > '+Math.min(a,b);
+    if(a>0&&b>0)return a+' lebih jauh ke KANAN, jadi lebih besar! '+a+' > '+b;
+    if(a<0&&b<0)return a+' lebih dekat ke 0, jadi lebih besar! '+a+' > '+b;
+    return 'Bilangan positif selalu lebih besar daripada negatif! '+Math.max(a,b)+' > '+Math.min(a,b);
+  }
+  function pick(card,val,other,oval){
+    if(done)return;
+    done=true;
+    if(val>oval){
+      card.classList.add('win');
+      fb.className='fb good show';
+      fb.textContent='🎉 BENAR! '+reason(val,oval);
+      state.streak++;sfx.correct();
+      $('#duelstreak').textContent='🔥 Streak: '+state.streak;
+      if(state.streak===3)confetti(40);
+    }else{
+      other.classList.add('reveal');
+      fb.className='fb bad show';
+      fb.textContent='💪 Coba lagi ya! '+reason(oval,val);
+      state.streak=0;sfx.wrong();
+      $('#duelstreak').textContent='🔥 Streak: 0';
+    }
+  }
+  A.addEventListener('click',()=>pick(A,+A.textContent,B,+B.textContent));
+  B.addEventListener('click',()=>pick(B,+B.textContent,A,+A.textContent));
+  $('#duelnew').addEventListener('click',()=>{sfx.click();newDuel();});
+  newDuel();
+})();
+
+/* ================= MATERI 2: AYO URUTKAN ================= */
+(function(){
+  const sets=[[2,-5,0,-8],[3,-3,7,-10],[-1,-9,4,0],[5,-2,-7,1],[-4,8,-10,3],[-6,1,-2,4]];
+  const slotsEl=$('#slots'),poolEl=$('#pool'),fb=$('#ordfb');
+  let target=[],progress=0,sLast=-1;
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+  function render(){
+    let si;
+    do{si=Math.floor(Math.random()*sets.length);}while(si===sLast);
+    sLast=si;
+    target=sets[si].slice().sort((a,b)=>a-b);
+    const pool=sets[si].slice();shuffle(pool);
+    progress=0;
+    slotsEl.innerHTML='';poolEl.innerHTML='';
+    target.forEach(()=>{const s=document.createElement('div');s.className='slot';slotsEl.appendChild(s);});
+    pool.forEach(v=>{
+      const c=document.createElement('button');
+      c.className='nchip';c.textContent=v;
+      c.addEventListener('click',()=>{
+        if(v===target[progress]){
+          const slot=slotsEl.children[progress];
+          slot.textContent=v;slot.classList.add('filled');
+          c.classList.add('used');progress++;
+          sfx.pop();
+          if(progress===4){
+            fb.className='fb good show';
+            fb.textContent='🎉 HEBAT! Urutan yang benar: '+target.join(' < ');
+            sfx.win();confetti(50);
+          }
+        }else{
+          c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+          fb.className='fb bad show';
+          fb.textContent='Ups! '+v+' belum di tempat yang benar. Mulai dari yang PALING KIRI (terkecil) ya! 📏';
+          sfx.wrong();
+        }
+      });
+      poolEl.appendChild(c);
+    });
+    fb.className='fb';
+  }
+  $('#ordnew').addEventListener('click',()=>{sfx.click();render();});
+  render();
+})();
+
+/* ================= MATERI 3: LAB LOMPAT KANGURU ================= */
+(function(){
+  const startChipsEl=$('#startchips'),stepChipsEl=$('#stepchips'),eq=$('#eq'),runBtn=$('#runbtn');
+  let start=-3,op='+',step=5,animating=false;
+  function makeChips(el,vals,current,fn){
+    el.innerHTML='';
+    vals.forEach(v=>{
+      const c=document.createElement('button');
+      c.className='chip'+(v===current?' on':'');
+      if(v<0)c.style.color='#2f6fe0';
+      if(v>0)c.style.color='#e2570f';
+      c.textContent=v;
+      c.addEventListener('click',()=>{fn(v);sfx.click();});
+      el.appendChild(c);
+    });
+  }
+  function refreshStart(){makeChips(startChipsEl,[...Array(17).keys()].map(i=>i-8),start,v=>{start=v;refreshStart();refreshSteps();preview();});}
+  function refreshSteps(){
+    const vals=[1,2,3,4,5,6,7,8,9];
+    makeChips(stepChipsEl,vals,step,v=>{step=v;refreshSteps();preview();});
+    Array.from(stepChipsEl.children).forEach((c,i)=>{
+      const s=vals[i],res=start+(op==='+'?s:-s);
+      if(res<-10||res>10)c.classList.add('off');
+    });
+    const sel=stepChipsEl.querySelector('.chip.on');
+    if(sel&&sel.classList.contains('off')){
+      const valid=vals.filter(s=>Math.abs(start+(op==='+'?s:-s))<=10);
+      step=valid[Math.floor(valid.length/2)];
+      makeChips(stepChipsEl,vals,step,v=>{step=v;refreshSteps();preview();});
+      Array.from(stepChipsEl.children).forEach((c,i)=>{
+        const s=vals[i],res=start+(op==='+'?s:-s);
+        if(res<-10||res>10)c.classList.add('off');
+      });
+    }
+  }
+  $$('.opbtn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      $$('.opbtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      op=b.dataset.op;
+      refreshSteps();preview();sfx.click();
+    });
+  });
+  function preview(){
+    L2.nodes.forEach(n=>n.classList.remove('visited','sel'));
+    placeMascot(L2,start,true);
+    eq.innerHTML='<b>'+start+'</b> '+(op==='+'?'+':'−')+' <b>'+step+'</b> = <span class="res">?</span>';
+  }
+  function run(){
+    if(animating)return;
+    const res=start+(op==='+'?step:-step);
+    if(res<-10||res>10){eq.textContent='Wah, terlalu jauh! Garis bilangan kita hanya sampai -10 dan 10 😅';sfx.wrong();return;}
+    animating=true;runBtn.disabled=true;
+    L2.nodes.forEach(n=>n.classList.remove('visited','sel'));
+    placeMascot(L2,start,true);
+    eq.innerHTML='<b>'+start+'</b> '+(op==='+'?'+':'−')+' <b>'+step+'</b> = <span class="res">?</span>';
+    const dir=op==='+'?1:-1;
+    let cur=start;
+    for(let k=1;k<=step;k++){
+      setTimeout(()=>{
+        cur=start+dir*k;
+        placeMascot(L2,cur);
+        L2.nodes[cur+10].classList.add('visited');
+        sfx.jump(k);
+      },k*300);
+    }
+    setTimeout(()=>{
+      L2.nodes[res+10].classList.remove('visited');
+      L2.nodes[res+10].classList.add('sel');
+      eq.innerHTML='<b>'+start+'</b> '+(op==='+'?'+':'−')+' <b>'+step+'</b> = <b class="res">'+res+'</b>';
+      sfx.correct();
+      animating=false;runBtn.disabled=false;
+    },step*300+320);
+  }
+  runBtn.addEventListener('click',run);
+  $$('.preset').forEach(b=>{
+    b.addEventListener('click',()=>{
+      start=+b.dataset.s;op=b.dataset.o;step=+b.dataset.t;
+      $$('.opbtn').forEach(x=>x.classList.toggle('on',x.dataset.op===op));
+      refreshStart();refreshSteps();preview();
+      setTimeout(run,350);
+    });
+  });
+  refreshStart();refreshSteps();preview();
+})();
+
+/* ================= 20 SOAL LATIHAN ================= */
+const QUESTIONS=[
+ {t:'Mengenal Bilangan Bulat',e:'🔍',q:'Mana yang termasuk bilangan NEGATIF?',o:['3','7','-4','0'],a:2,ex:'Tanda minus (-) adalah tanda bilangan negatif. -4 dibaca "negatif empat".'},
+ {t:'Mengenal Bilangan Bulat',e:'🤗',q:'Bilangan 0 termasuk bilangan...',o:['Negatif','Positif','Bukan negatif dan bukan positif','Tidak termasuk bilangan bulat'],a:2,ex:'0 tinggal di TENGAH garis bilangan: bukan negatif, bukan positif.'},
+ {t:'Mengenal Bilangan Bulat',e:'📍',q:'Pada garis bilangan, angka -6 berada di ... angka 0.',o:['Kanan','Kiri','Atas','Bawah'],a:1,ex:'Semua bilangan negatif tinggal di sebelah KIRI 0.'},
+ {t:'Mengenal Bilangan Bulat',e:'➡️',q:'Bilangan positif (1, 2, 3, ...) berada di sebelah ... angka 0.',o:['Kiri','Bawah','Kanan','Atas'],a:2,ex:'Positif tinggal di KANAN 0, makin jauh makin besar.'},
+ {t:'Mengenal Bilangan Bulat',e:'🗣️',q:'Angka -7 dibaca...',o:['Tujuh','Nol tujuh','Tujuh positif','Negatif tujuh'],a:3,ex:'Tanda minus (-) dibaca "negatif", jadi -7 = "negatif tujuh".'},
+ {t:'Membandingkan & Mengurutkan',e:'⚔️',q:'Mana yang lebih BESAR?',o:['-8','-3','-11','-5'],a:1,ex:'-3 lebih dekat dengan 0, jadi -3 lebih besar daripada -8.'},
+ {t:'Membandingkan & Mengurutkan',e:'🐾',q:'Mana yang lebih KECIL?',o:['2','5','0','-1'],a:3,ex:'-1 ada di KIRI 0, jadi -1 paling kecil.'},
+ {t:'Membandingkan & Mengurutkan',e:'📏',q:'Urutan dari yang TERKECIL adalah...',o:['2, 0, -5','-5, 0, 2','0, -5, 2','2, -5, 0'],a:1,ex:'Di garis bilangan: -5 paling kiri (terkecil), lalu 0, lalu 2.'},
+ {t:'Membandingkan & Mengurutkan',e:'🥊',q:'Mana yang lebih besar: 10 atau -10?',o:['-10','10','Sama besar','Tidak bisa dibandingkan'],a:1,ex:'10 di kanan, -10 di kiri. Yang lebih ke kanan pasti lebih besar!'},
+ {t:'Membandingkan & Mengurutkan',e:'🥶',q:'Bilangan yang PALING KECIL adalah...',o:['-9','-2','0','4'],a:0,ex:'-9 paling jauh ke kiri, jadi paling kecil.'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'-4 + 6 = ...',o:['2','-2','10','-10'],a:0,ex:'Mulai di -4, lompat 6 langkah ke KANAN: tiba di 2!'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'3 - 7 = ...',o:['4','-4','-10','10'],a:1,ex:'Mulai di 3, lompat 7 langkah ke KIRI: tiba di -4.'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'-2 - 3 = ...',o:['5','-1','1','-5'],a:3,ex:'Mulai di -2, lompat 3 langkah ke KIRI: tiba di -5.'},
+ {t:'Penjumlahan & Pengurangan',e:'🎯',q:'-1 + 1 = ...',o:['0','-2','2','1'],a:0,ex:'Lompat 1 langkah ke kanan dari -1, tiba tepat di 0!'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'-5 + 8 = ...',o:['3','-3','13','-13'],a:0,ex:'Mulai di -5, lompat 8 langkah ke KANAN: tiba di 3.'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'6 - 9 = ...',o:['3','-3','15','-15'],a:1,ex:'Mulai di 6, lompat 9 langkah ke KIRI: tiba di -3.'},
+ {t:'Penjumlahan & Pengurangan',e:'🦘',q:'-3 - 4 = ...',o:['7','1','-1','-7'],a:3,ex:'Mulai di -3, lompat 4 langkah ke KIRI: tiba di -7.'},
+ {t:'Penjumlahan & Pengurangan',e:'🌡️',q:'Suhu di gunung 2°C. Malam hari suhunya turun 9°C. Suhu sekarang adalah ...°C',o:['11','7','-11','-7'],a:3,ex:'2 - 9 = -7. Suhu jadi negatif 7 derajat. Brrr, dingin! 🥶'},
+ {t:'Penjumlahan & Pengurangan',e:'🛗',q:'Lift mulai dari lantai 0, naik 4 lantai, lalu turun 6 lantai. Lift sekarang berada di lantai...',o:['2','-2','10','-10'],a:1,ex:'0 + 4 = 4, lalu 4 - 6 = -2. Lift ada di bawah tanah!'},
+ {t:'Penjumlahan & Pengurangan',e:'🏁',q:'0 - 5 = ...',o:['5','0','-5','10'],a:2,ex:'Mulai di 0, lompat 5 langkah ke KIRI: tiba di -5.'}
+];
+
+(function(){
+  const introSec=$('#quiz-intro'),resultSec=$('#quiz-result');
+  const letters=['A','B','C','D'];
+  let last=introSec;
+  QUESTIONS.forEach((qd,i)=>{
+    const sec=document.createElement('section');
+    sec.className='slide qslide';
+    sec.dataset.label='✏️ Soal '+(i+1)+'/20';
+    sec.innerHTML=
+      '<div class="wrap">'+
+      '<div class="card qhead">'+
+        '<div class="qtoprow"><b>Soal '+(i+1)+' dari 20</b><span class="topicpill">'+qd.t+'</span></div>'+
+        '<div class="bar"><div style="width:'+((i+1)/20*100)+'%"></div></div>'+
+      '</div>'+
+      '<div class="card center">'+
+        '<div class="qemoji">'+qd.e+'</div>'+
+        '<p class="qtext">'+qd.q+'</p>'+
+        '<div class="opts">'+qd.o.map((o,k)=>'<button class="opt" data-k="'+k+'"><span class="abc">'+letters[k]+'</span>'+o+'</button>').join('')+'</div>'+
+        '<div class="fb"></div>'+
+        '<button class="btn nextq" disabled>'+(i===QUESTIONS.length-1?'🏆 Lihat Skor!':'➡️ Soal Berikutnya')+'</button>'+
+      '</div>'+
+      '</div>';
+    last.after(sec);last=sec;
+    const fb=sec.querySelector('.fb'),nq=sec.querySelector('.nextq');
+    nq.addEventListener('click',()=>{sfx.click();goTo(state.cur+1);});
+    sec.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(sec.dataset.done)return;
+        sec.dataset.done='1';
+        const k=+btn.dataset.k,good=k===qd.a;
+        sec.querySelectorAll('.opt').forEach(b=>{
+          b.disabled=true;
+          if(+b.dataset.k===qd.a)b.classList.add('correct');
+        });
+        if(good){
+          state.score++;state.qres[i]=true;
+          fb.className='fb good show';fb.textContent='🎉 BENAR! '+qd.ex;
+          sfx.correct();
+        }else{
+          state.qres[i]=false;
+          btn.classList.add('wrong');
+          fb.className='fb bad show';fb.textContent='💪 BELUM TEPAT! '+qd.ex;
+          sfx.wrong();
+        }
+        nq.disabled=false;
+        updateNav();
+      });
+    });
+  });
+
+})();
+
+/* ================= HASIL QUIZ ================= */
+let resultShown=false;
+function finishQuiz(){
+  if(resultShown)return;
+  resultShown=true;
+  const n=state.score,pct=Math.round(n/20*100);
+  $('#scorebig').textContent=n+' / 20';
+  const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;
+  $('#stars').textContent=stars>0?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'☆☆☆';
+  $('#scoremsg').textContent=
+    pct>=90?'🏆 LUAR BIASA! Kamu Master Bilangan Bulat!':
+    pct>=70?'🌟 Hebat sekali! Kamu hampir sempurna!':
+    pct>=50?'💪 Bagus! Sedikit lagi latihan, pasti makin jago!':
+    '🤗 Tidak apa-apa! Pelajari lagi materinya lalu coba lagi, kamu pasti bisa!';
+  const c1=state.qres.slice(0,5).filter(Boolean).length;
+  const c2=state.qres.slice(5,10).filter(Boolean).length;
+  const c3=state.qres.slice(10,20).filter(Boolean).length;
+  $('#rb1').style.width=(c1/5*100)+'%';
+  $('#rb2').style.width=(c2/5*100)+'%';
+  $('#rb3').style.width=(c3/10*100)+'%';
+  if(pct>=60){setTimeout(()=>confetti(160),300);sfx.win();}
+}
+function resetQuiz(){
+  resultShown=false;state.score=0;state.qres=[];
+  $$('.qslide').forEach(sec=>{
+    delete sec.dataset.done;
+    const fb=sec.querySelector('.fb');fb.className='fb';fb.textContent='';
+    sec.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong');});
+    sec.querySelector('.nextq').disabled=true;
+  });
+  $('#scorebig').textContent='0 / 20';
+  $('#stars').textContent='☆☆☆';
+  $('#scoremsg').textContent='';
+  $('#rb1').style.width='0%';$('#rb2').style.width='0%';$('#rb3').style.width='0%';
+  sfx.click();
+  goTo(slides.indexOf($('#quiz-intro')));
+}
+$('#quizretry').addEventListener('click',resetQuiz);
+$('#toconcl').addEventListener('click',()=>{sfx.click();goTo(slides.indexOf($('#quiz-result'))+1);});
+
+/* ================= REFLEKSI ================= */
+(function(){
+  const fb=$('#feelfb');
+  $$('#feelchips .emo').forEach(b=>{
+    b.addEventListener('click',()=>{
+      $$('#feelchips .emo').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      fb.className='fb good show';fb.textContent=b.dataset.m;
+      sfx.pop();
+    });
+  });
+  const lfb=$('#likefb');
+  $$('.likebtn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      $$('.likebtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      lfb.className='fb good show';lfb.textContent='Wah, kamu suka '+b.textContent+'! Keren 😍';
+      sfx.pop();
+    });
+  });
+  const sw=$('#starwrap'),sfb=$('#starfb');
+  const msgs=['','Terima kasih! 🙏','Oke! Semoga lain hari lebih seru 😊','Bagus! Senang mendengarnya 🌟','Mantap! Senang sekali 🤩','LUAR BIASA! Terima kasih banyak! 🏆'];
+  for(let i=1;i<=5;i++){
+    const s=document.createElement('button');
+    s.className='starbtn';s.textContent='⭐';s.dataset.i=i;
+    s.addEventListener('click',()=>{
+      $$('.starbtn').forEach(x=>x.classList.toggle('on',+x.dataset.i<=i));
+      sfb.className='fb good show';sfb.textContent=msgs[i];
+      sfx.pop();
+    });
+    sw.appendChild(s);
+  }
+})();
+
+/* ================= INISIALISASI ================= */
+initSlides();
+goTo(0);
+placeMascot(L1,0,true);
+placeMascot(L2,-3,true);
+})();
+</script>
+</body>
+</html>
